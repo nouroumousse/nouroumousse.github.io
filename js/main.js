@@ -143,3 +143,65 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     try { localStorage.setItem("nour-theme", nextTheme); } catch {}
   });
 })();
+
+
+// Theme-aware cursor aura. The native pointer remains visible and usable.
+(() => {
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!finePointer.matches || reducedMotion.matches) return;
+
+  const aura = document.createElement("div");
+  aura.className = "cursor-aura";
+  aura.setAttribute("aria-hidden", "true");
+  document.body.appendChild(aura);
+
+  let targetX = -120, targetY = -120;
+  let currentX = targetX, currentY = targetY;
+  let frame = 0;
+  let active = false;
+
+  function animate() {
+    currentX += (targetX - currentX) * 0.18;
+    currentY += (targetY - currentY) * 0.18;
+    aura.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%) scale(1)`;
+
+    if (Math.abs(targetX - currentX) > 0.25 || Math.abs(targetY - currentY) > 0.25) {
+      frame = requestAnimationFrame(animate);
+    } else {
+      frame = 0;
+    }
+  }
+
+  window.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse") return;
+    targetX = event.clientX;
+    targetY = event.clientY;
+    aura.classList.add("is-visible");
+    const interactive = event.target instanceof Element &&
+      event.target.closest("a, button, [role='button'], input, select, textarea, summary");
+    aura.classList.toggle("is-interactive", Boolean(interactive));
+    if (!frame) {
+      currentX = targetX;
+      currentY = targetY;
+      aura.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+      frame = requestAnimationFrame(animate);
+    }
+  }, { passive: true });
+
+  document.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "mouse") aura.classList.add("is-visible");
+  });
+  document.addEventListener("pointerout", (event) => {
+    if (event.pointerType === "mouse" && !event.relatedTarget) {
+      aura.classList.remove("is-visible", "is-interactive");
+    }
+  });
+  window.addEventListener("blur", () => aura.classList.remove("is-visible", "is-interactive"));
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) {
+      cancelAnimationFrame(frame);
+      aura.remove();
+    }
+  });
+})();
