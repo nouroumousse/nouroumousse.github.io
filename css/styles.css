@@ -3374,3 +3374,40 @@ button { -webkit-tap-highlight-color: transparent; }
   font-weight: 400; line-height: 1; text-align: center;
 }
 
+
+
+/* ---------- theme-aware cursor glow ---------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-aura {
+    position: fixed;
+    z-index: 8;
+    top: 0;
+    left: 0;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(.72);
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent) 17%, transparent) 0%, color-mix(in srgb, var(--accent) 8%, transparent) 34%, transparent 72%);
+    filter: blur(7px);
+    transition: opacity .28s ease, scale .35s cubic-bezier(.2,.8,.2,1);
+    will-change: transform;
+  }
+  .cursor-aura.is-visible { opacity: 1; }
+  .cursor-aura.is-interactive { scale: 1.28; }
+  .cursor-aura::after {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 62%, transparent),
+                0 0 28px color-mix(in srgb, var(--accent) 32%, transparent);
+    transform: translate(-50%, -50%);
+    opacity: .72;
+  }
+}
