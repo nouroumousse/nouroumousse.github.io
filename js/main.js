@@ -144,64 +144,136 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   });
 })();
 
-
-// Theme-aware cursor aura. The native pointer remains visible and usable.
+// Pixel trail: small accent-colored squares are stamped along the pointer path,
+// then dissolve individually. The native cursor and all page interactions remain intact.
 (() => {
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (!finePointer.matches || reducedMotion.matches) return;
 
-  const aura = document.createElement("div");
-  aura.className = "cursor-aura";
-  aura.setAttribute("aria-hidden", "true");
-  document.body.appendChild(aura);
+  const canvas = document.createElement("canvas");
+  canvas.className = "pixel-cursor-trail";
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext("2d", { alpha: true });
+  if (!ctx) { canvas.remove(); return; }
 
-  let targetX = -120, targetY = -120;
-  let currentX = targetX, currentY = targetY;
+  const life = 520;
+  const maxPixels = 260;
+  const pixels = [];
   let frame = 0;
-  let active = false;
+  let lastX = null;
+  let lastY = null;
+  let lastStampX = null;
+  let lastStampY = null;
+  let pixelColor = "212, 255, 63";
+  let dpr = 1;
 
-  function animate() {
-    currentX += (targetX - currentX) * 0.18;
-    currentY += (targetY - currentY) * 0.18;
-    aura.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%) scale(1)`;
-
-    if (Math.abs(targetX - currentX) > 0.25 || Math.abs(targetY - currentY) > 0.25) {
-      frame = requestAnimationFrame(animate);
-    } else {
-      frame = 0;
-    }
+  function readThemeColor() {
+    const value = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
+    const probe = document.createElement("span");
+    probe.style.color = value || "#d4ff3f";
+    probe.style.display = "none";
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    const match = color.match(/[\d.]+/g);
+    if (match && match.length >= 3) pixelColor = match.slice(0, 3).map(Number).join(", ");
   }
 
-  window.addEventListener("pointermove", (event) => {
-    if (event.pointerType !== "mouse") return;
-    targetX = event.clientX;
-    targetY = event.clientY;
-    aura.classList.add("is-visible");
-    const interactive = event.target instanceof Element &&
-      event.target.closest("a, button, [role='button'], input, select, textarea, summary");
-    aura.classList.toggle("is-interactive", Boolean(interactive));
-    if (!frame) {
-      currentX = targetX;
-      currentY = targetY;
-      aura.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
-      frame = requestAnimationFrame(animate);
-    }
-  }, { passive: true });
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(window.innerWidth * dpr);
+    canvas.height = Math.round(window.innerHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
 
-  document.addEventListener("pointerover", (event) => {
-    if (event.pointerType === "mouse") aura.classList.add("is-visible");
-  });
-  document.addEventListener("pointerout", (event) => {
-    if (event.pointerType === "mouse" && !event.relatedTarget) {
-      aura.classList.remove("is-visible", "is-interactive");
+  function stamp(x, y, now) {
+    // A compact, irregular cluster gives the path its deliberately pixelated edge.
+    const count = 3 + Math.floor(Math.random() * 4);
+    for (let i = 0; i < count; i++) {
+      const size = 2.5 + Math.random() * 4.5;
+      pixels.push({
+        x: x + (Math.random() - .5) * 17,
+        y: y + (Math.random() - .5) * 17,
+        size,
+        born: now,
+        alpha: .45 + Math.random() * .5
+      });
     }
+    if (pixels.length > maxPixels) pixels.splice(0, pixels.length - maxPixels);
+  }
+
+  function draw() {
+    const now = performance.now();
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    let alive = 0;
+
+    for (let i = 0; i < pixels.length; i++) {
+      const p = pixels[i];
+      const progress = (now - p.born) / life;
+      if (progress >= 1) continue;
+      const fade = 1 - progress;
+      const flicker = .88 + Math.sin(progress * 22 + p.x) * .12;
+      ctx.fillStyle = `rgba(${pixelColor}, ${(p.alpha * fade * flicker).toFixed(3)})`;
+      const size = p.size * (.72 + fade * .28);
+      ctx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, size, size);
+      pixels[alive++] = p;
+    }
+    pixels.length = alive;
+    if (pixels.length) frame = requestAnimationFrame(draw);
+    else frame = 0;
+  }
+
+  function onPointerMove(event) {
+    if (event.pointerType !== "mouse") return;
+    const x = event.clientX;
+    const y = event.clientY;
+    const now = performance.now();
+
+    if (lastX === null) {
+      stamp(x, y, now);
+    } else {
+      const dx = x - lastX;
+      const dy = y - lastY;
+      const distance = Math.hypot(dx, dy);
+      const spacing = 7;
+      const steps = Math.max(1, Math.floor(distance / spacing));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const sx = lastX + dx * t;
+        const sy = lastY + dy * t;
+        if (lastStampX === null || Math.hypot(sx - lastStampX, sy - lastStampY) >= spacing) {
+          stamp(sx, sy, now);
+          lastStampX = sx;
+          lastStampY = sy;
+        }
+      }
+    }
+
+    lastX = x;
+    lastY = y;
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+
+  readThemeColor();
+  resize();
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("blur", () => {
+    lastX = lastY = lastStampX = lastStampY = null;
   });
-  window.addEventListener("blur", () => aura.classList.remove("is-visible", "is-interactive"));
+  const themeObserver = new MutationObserver(readThemeColor);
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) {
       cancelAnimationFrame(frame);
-      aura.remove();
+      pixels.length = 0;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      canvas.remove();
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("resize", resize);
+      themeObserver.disconnect();
     }
   });
 })();
