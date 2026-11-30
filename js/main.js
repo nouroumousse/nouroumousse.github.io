@@ -164,7 +164,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
 
   const cell = 12;
   const life = 1240;
-  const stampSpacing = 4;
+  const stampSpacing = 8;
   const segments = [];
   let lastPoint = null;
   let frame = 0;
