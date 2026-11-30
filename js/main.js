@@ -216,15 +216,42 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     while (firstAlive < segments.length && now - segments[firstAlive].born >= life) firstAlive++;
     if (firstAlive) segments.splice(0, firstAlive);
 
+    // Build one alpha mask and keep the strongest opacity at each pixel.
+    // This prevents overlapping squares from accumulating opacity and
+    // creating unexpectedly brighter/richer patches.
+    const width = canvas.width;
+    const height = canvas.height;
+    const image = ctx.createImageData(width, height);
+    const pixels = image.data;
+    const channels = color.split(",").map(Number);
     const count = segments.length;
+
     for (let i = 0; i < count; i++) {
       const s = segments[i];
       const age = Math.max(0, (now - s.born) / life);
       const recency = (i + 1) / count;
-      const opacity = (0.12 + 0.88 * recency) * (1 - age);
-      ctx.fillStyle = `rgba(${color}, ${Math.max(0, opacity).toFixed(3)})`;
-      ctx.fillRect(s.x - cell / 2, s.y - cell / 2, cell, cell);
+      const opacity = Math.max(0, (0.12 + 0.88 * recency) * (1 - age));
+      const alpha = Math.round(opacity * 255);
+      if (!alpha) continue;
+
+      const left = Math.max(0, Math.floor((s.x - cell / 2) * dpr));
+      const top = Math.max(0, Math.floor((s.y - cell / 2) * dpr));
+      const right = Math.min(width, Math.ceil((s.x + cell / 2) * dpr));
+      const bottom = Math.min(height, Math.ceil((s.y + cell / 2) * dpr));
+
+      for (let py = top; py < bottom; py++) {
+        let offset = (py * width + left) * 4;
+        for (let px = left; px < right; px++, offset += 4) {
+          if (alpha <= pixels[offset + 3]) continue;
+          pixels[offset] = channels[0];
+          pixels[offset + 1] = channels[1];
+          pixels[offset + 2] = channels[2];
+          pixels[offset + 3] = alpha;
+        }
+      }
     }
+
+    ctx.putImageData(image, 0, 0);
 
     if (segments.length) frame = requestAnimationFrame(draw);
     else frame = 0;
