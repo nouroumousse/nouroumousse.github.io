@@ -176,7 +176,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     probe.style.color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#d4ff3f";
     probe.style.display = "none";
     document.body.appendChild(probe);
-    const rgb = getComputedStyle(probe).color.match(/[\\d.]+/g);
+    const rgb = getComputedStyle(probe).color.match(/[\d.]+/g);
     probe.remove();
     if (rgb && rgb.length >= 3) color = rgb.slice(0, 3).map(Number).join(", ");
   }
