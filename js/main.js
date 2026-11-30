@@ -144,8 +144,8 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   });
 })();
 
-// Pixel trail: small accent-colored squares are stamped along the pointer path,
-// then dissolve individually. The native cursor and all page interactions remain intact.
+// Connected pixel ribbon: draw a continuous stepped path behind the pointer,
+// then erode it from the tail so it vanishes as one connected line.
 (() => {
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -154,124 +154,110 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   const canvas = document.createElement("canvas");
   canvas.className = "pixel-cursor-trail";
   canvas.setAttribute("aria-hidden", "true");
+  Object.assign(canvas.style, {
+    position: "fixed", inset: "0", zIndex: "8",
+    width: "100%", height: "100%", pointerEvents: "none"
+  });
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) { canvas.remove(); return; }
 
-  const life = 520;
-  const maxPixels = 260;
-  const pixels = [];
+  const cell = 5;
+  const life = 620;
+  const segments = [];
+  let lastCell = null;
   let frame = 0;
-  let lastX = null;
-  let lastY = null;
-  let lastStampX = null;
-  let lastStampY = null;
-  let pixelColor = "212, 255, 63";
+  let color = "212, 255, 63";
   let dpr = 1;
 
   function readThemeColor() {
-    const value = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim();
     const probe = document.createElement("span");
-    probe.style.color = value || "#d4ff3f";
+    probe.style.color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#d4ff3f";
     probe.style.display = "none";
     document.body.appendChild(probe);
-    const color = getComputedStyle(probe).color;
+    const rgb = getComputedStyle(probe).color.match(/[\d.]+/g);
     probe.remove();
-    const match = color.match(/[\d.]+/g);
-    if (match && match.length >= 3) pixelColor = match.slice(0, 3).map(Number).join(", ");
+    if (rgb && rgb.length >= 3) color = rgb.slice(0, 3).map(Number).join(", ");
   }
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(window.innerWidth * dpr);
-    canvas.height = Math.round(window.innerHeight * dpr);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function stamp(x, y, now) {
-    // A compact, irregular cluster gives the path its deliberately pixelated edge.
-    const count = 3 + Math.floor(Math.random() * 4);
-    for (let i = 0; i < count; i++) {
-      const size = 2.5 + Math.random() * 4.5;
-      pixels.push({
-        x: x + (Math.random() - .5) * 17,
-        y: y + (Math.random() - .5) * 17,
-        size,
-        born: now,
-        alpha: .45 + Math.random() * .5
-      });
+  function addCell(x, y, now) {
+    const cx = Math.floor(x / cell) * cell;
+    const cy = Math.floor(y / cell) * cell;
+    const key = cx + ":" + cy;
+    if (segments.length && segments[segments.length - 1].key === key) return;
+    segments.push({ x: cx, y: cy, key, born: now });
+    if (segments.length > 420) segments.shift();
+  }
+
+  // Bresenham's algorithm fills every grid cell between pointer samples,
+  // ensuring the trail is a connected pixel line even during fast movement.
+  function connect(from, to, now) {
+    let x0 = from.x, y0 = from.y;
+    const x1 = to.x, y1 = to.y;
+    const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+    const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+    let error = dx + dy;
+    while (true) {
+      addCell(x0 * cell + cell / 2, y0 * cell + cell / 2, now);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * error;
+      if (e2 >= dy) { error += dy; x0 += sx; }
+      if (e2 <= dx) { error += dx; y0 += sy; }
     }
-    if (pixels.length > maxPixels) pixels.splice(0, pixels.length - maxPixels);
   }
 
   function draw() {
     const now = performance.now();
-    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-    let alive = 0;
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    let firstAlive = 0;
+    while (firstAlive < segments.length && now - segments[firstAlive].born >= life) firstAlive++;
+    if (firstAlive) segments.splice(0, firstAlive);
 
-    for (let i = 0; i < pixels.length; i++) {
-      const p = pixels[i];
-      const progress = (now - p.born) / life;
-      if (progress >= 1) continue;
-      const fade = 1 - progress;
-      const flicker = .88 + Math.sin(progress * 22 + p.x) * .12;
-      ctx.fillStyle = `rgba(${pixelColor}, ${(p.alpha * fade * flicker).toFixed(3)})`;
-      const size = p.size * (.72 + fade * .28);
-      ctx.fillRect(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2, size, size);
-      pixels[alive++] = p;
+    for (let i = 0; i < segments.length; i++) {
+      const s = segments[i];
+      const age = (now - s.born) / life;
+      const tailFade = Math.min(1, (i + 1) / 5);
+      const alpha = Math.max(0, (1 - age) * tailFade);
+      ctx.fillStyle = `rgba(${color}, ${alpha.toFixed(3)})`;
+      ctx.fillRect(s.x, s.y, cell, cell);
     }
-    pixels.length = alive;
-    if (pixels.length) frame = requestAnimationFrame(draw);
+    if (segments.length) frame = requestAnimationFrame(draw);
     else frame = 0;
   }
 
-  function onPointerMove(event) {
+  function onMove(event) {
     if (event.pointerType !== "mouse") return;
-    const x = event.clientX;
-    const y = event.clientY;
+    const next = {
+      x: Math.floor(event.clientX / cell),
+      y: Math.floor(event.clientY / cell)
+    };
     const now = performance.now();
-
-    if (lastX === null) {
-      stamp(x, y, now);
-    } else {
-      const dx = x - lastX;
-      const dy = y - lastY;
-      const distance = Math.hypot(dx, dy);
-      const spacing = 7;
-      const steps = Math.max(1, Math.floor(distance / spacing));
-      for (let i = 1; i <= steps; i++) {
-        const t = i / steps;
-        const sx = lastX + dx * t;
-        const sy = lastY + dy * t;
-        if (lastStampX === null || Math.hypot(sx - lastStampX, sy - lastStampY) >= spacing) {
-          stamp(sx, sy, now);
-          lastStampX = sx;
-          lastStampY = sy;
-        }
-      }
-    }
-
-    lastX = x;
-    lastY = y;
+    if (lastCell) connect(lastCell, next, now);
+    else addCell(event.clientX, event.clientY, now);
+    lastCell = next;
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
   readThemeColor();
   resize();
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
-  window.addEventListener("blur", () => {
-    lastX = lastY = lastStampX = lastStampY = null;
-  });
+  window.addEventListener("blur", () => { lastCell = null; });
   const themeObserver = new MutationObserver(readThemeColor);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) {
       cancelAnimationFrame(frame);
-      pixels.length = 0;
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      segments.length = 0;
       canvas.remove();
-      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", resize);
       themeObserver.disconnect();
     }
