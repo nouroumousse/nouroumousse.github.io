@@ -144,8 +144,8 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   });
 })();
 
-// Connected pixel ribbon: draw a continuous stepped path behind the pointer,
-// then erode it from the tail so it vanishes as one connected line.
+// Overlapping square-pixel cursor trail. New stamps are strongest;
+// older squares remain visible behind them and gradually dissolve.
 (() => {
   const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -162,11 +162,11 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) { canvas.remove(); return; }
 
-  // Smaller cells give the trail the finer pixel scale of the reference.
-  const cell = 2.5;
+  const cell = 6;
   const life = 620;
+  const stampSpacing = 2;
   const segments = [];
-  let lastCell = null;
+  let lastPoint = null;
   let frame = 0;
   let color = "212, 255, 63";
   let dpr = 1;
@@ -176,7 +176,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     probe.style.color = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#d4ff3f";
     probe.style.display = "none";
     document.body.appendChild(probe);
-    const rgb = getComputedStyle(probe).color.match(/[\d.]+/g);
+    const rgb = getComputedStyle(probe).color.match(/[\\d.]+/g);
     probe.remove();
     if (rgb && rgb.length >= 3) color = rgb.slice(0, 3).map(Number).join(", ");
   }
@@ -188,71 +188,55 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function addCell(x, y, now) {
-    const cx = Math.floor(x / cell) * cell;
-    const cy = Math.floor(y / cell) * cell;
-    const key = cx + ":" + cy;
-    if (segments.length && segments[segments.length - 1].key === key) return;
-    segments.push({ x: cx, y: cy, key, born: now });
-    if (segments.length > 420) segments.shift();
+  function stamp(x, y, now) {
+    const previous = segments[segments.length - 1];
+    if (previous && Math.hypot(previous.x - x, previous.y - y) < stampSpacing * 0.8) return;
+    segments.push({ x, y, born: now });
+    if (segments.length > 900) segments.splice(0, segments.length - 900);
   }
 
-  // Bresenham's algorithm fills every grid cell between pointer samples,
-  // ensuring the trail is a connected pixel line even during fast movement.
+  // Interpolate between pointer events and stamp overlapping squares. This
+  // keeps the ribbon dense even when the pointer jumps a long distance.
   function connect(from, to, now) {
-    let x0 = from.x, y0 = from.y;
-    const x1 = to.x, y1 = to.y;
-    const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
-    const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
-    let error = dx + dy;
-    while (true) {
-      addCell(x0 * cell + cell / 2, y0 * cell + cell / 2, now);
-      if (x0 === x1 && y0 === y1) break;
-      const e2 = 2 * error;
-      const stepX = e2 >= dy;
-      const stepY = e2 <= dx;
-
-      // When the line crosses a diagonal, fill the side cell as well.
-      // This makes every pixel share an edge with the next instead of
-      // merely touching at a corner, so fast movements stay visually solid.
-      if (stepX && stepY) {
-        addCell((x0 + sx) * cell + cell / 2, y0 * cell + cell / 2, now);
-        addCell(x0 * cell + cell / 2, (y0 + sy) * cell + cell / 2, now);
-      }
-      if (stepX) { error += dy; x0 += sx; }
-      if (stepY) { error += dx; y0 += sy; }
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const distance = Math.hypot(dx, dy);
+    const steps = Math.max(1, Math.ceil(distance / stampSpacing));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      stamp(from.x + dx * t, from.y + dy * t, now);
     }
   }
 
   function draw() {
     const now = performance.now();
     ctx.clearRect(0, 0, innerWidth, innerHeight);
+
     let firstAlive = 0;
     while (firstAlive < segments.length && now - segments[firstAlive].born >= life) firstAlive++;
     if (firstAlive) segments.splice(0, firstAlive);
 
-    for (let i = 0; i < segments.length; i++) {
+    const count = segments.length;
+    for (let i = 0; i < count; i++) {
       const s = segments[i];
-      const age = (now - s.born) / life;
-      const tailFade = Math.min(1, (i + 1) / 5);
-      const alpha = Math.max(0, (1 - age) * tailFade);
-      ctx.fillStyle = `rgba(${color}, ${alpha.toFixed(3)})`;
-      ctx.fillRect(s.x, s.y, cell, cell);
+      const age = Math.max(0, (now - s.born) / life);
+      const recency = (i + 1) / count;
+      const opacity = (0.12 + 0.88 * recency) * (1 - age);
+      ctx.fillStyle = `rgba(${color}, ${Math.max(0, opacity).toFixed(3)})`;
+      ctx.fillRect(s.x - cell / 2, s.y - cell / 2, cell, cell);
     }
+
     if (segments.length) frame = requestAnimationFrame(draw);
     else frame = 0;
   }
 
   function onMove(event) {
     if (event.pointerType !== "mouse") return;
-    const next = {
-      x: Math.floor(event.clientX / cell),
-      y: Math.floor(event.clientY / cell)
-    };
+    const next = { x: event.clientX, y: event.clientY };
     const now = performance.now();
-    if (lastCell) connect(lastCell, next, now);
-    else addCell(event.clientX, event.clientY, now);
-    lastCell = next;
+    if (lastPoint) connect(lastPoint, next, now);
+    else stamp(next.x, next.y, now);
+    lastPoint = next;
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
@@ -260,7 +244,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   resize();
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
-  window.addEventListener("blur", () => { lastCell = null; });
+  window.addEventListener("blur", () => { lastPoint = null; });
   const themeObserver = new MutationObserver(readThemeColor);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   reducedMotion.addEventListener("change", () => {
