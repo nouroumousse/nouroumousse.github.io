@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Amazigh Calendar — Nour Oumousse</title>
+<meta name="description" content="A Moroccan Amazigh calendar with Yennayer beginning on 14 January, month navigation and Gregorian date equivalents." />
+<meta name="robots" content="index, follow" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests" />
+<link rel="canonical" href="https://nouroumousse.github.io/calendar.html" />
+<meta property="og:site_name" content="Nour Oumousse" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Amazigh Calendar — Nour Oumousse" />
+<meta property="og:description" content="The Moroccan Amazigh agricultural calendar, with 1 Yennayer on 14 January." />
+<meta property="og:url" content="https://nouroumousse.github.io/calendar.html" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0a0b'/><text x='16' y='22' font-family='monospace' font-size='16' fill='%23d4ff3f' text-anchor='middle'>N</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css?v=portfolio-speed-security-20261120" />
+<link rel="stylesheet" href="css/calendar.css?v=amazigh-calendar-local-20261130" />
+</head>
+<body class="calendar-page">
+<div class="grid-bg" aria-hidden="true"></div>
+<header class="site-header">
+  <a class="logo" href="index.html#top">Nour <span class="accent">Oumousse</span></a>
+  <nav aria-label="Primary">
+    <a href="work.html">work</a>
+    <a href="index.html#experience">career</a>
+    <a href="index.html#testimonials">kind-words</a>
+    <a href="blog.html">blog</a>
+    <a href="bookmarks.html">bookmarks</a>
+    <a class="active" aria-current="page" href="calendar.html">calendar</a>
+    <a href="index.html#contact">contact</a>
+  </nav>
+  <span class="status"><span class="dot" aria-hidden="true"></span><span class="status-label">available for work</span></span>
+</header>
+<div class="floating-controls" aria-label="Site preferences">
+  <button class="theme-toggle" type="button" aria-label="Switch theme" data-tooltip="change theme" aria-pressed="false"><span aria-hidden="true">☼</span></button>
+  <button class="music-toggle" type="button" aria-label="Toggle background music" data-tooltip="play music" aria-pressed="false"><span aria-hidden="true">♫</span></button>
+</div>
+
+<main id="top" class="calendar-main">
+  <section class="calendar-intro">
+    <p class="kicker mono">// Time, counted another way</p>
+    <div class="calendar-intro-row">
+      <div>
+        <p class="calendar-tifinagh" lang="zgh" aria-label="Amazigh">ⴰⵎⴰⵣⵉⵖ</p>
+        <h1>Amazigh<br />calendar<span class="accent">_</span></h1>
+        <p class="lede">The Moroccan agricultural calendar. A year begins with Yennayer on 14 January.</p>
+      </div>
+      <div class="calendar-year-stamp" aria-label="Current Amazigh year">
+        <span class="mono">ASEGGAS AMAYNU</span>
+        <strong id="year-stamp">2976</strong>
+        <span class="mono">ⴰⵙⴳⴳⴰⵙ ⴰⵎⴰⵢⵏⵓ</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="calendar-section" aria-label="Amazigh calendar">
+    <div class="calendar-toolbar">
+      <div class="calendar-month-heading">
+        <p class="mono calendar-overline">CURRENT MONTH</p>
+        <h2 id="month-title">Wambeṛ</h2>
+        <p id="month-subtitle" class="calendar-month-subtitle">November · Tagrest</p>
+      </div>
+      <div class="calendar-nav">
+        <button class="calendar-icon-button" id="previous-month" type="button" aria-label="Previous month">←</button>
+        <button class="calendar-today-button mono" id="today-button" type="button">TODAY</button>
+        <button class="calendar-icon-button" id="next-month" type="button" aria-label="Next month">→</button>
+      </div>
+    </div>
+
+    <div class="calendar-layout">
+      <div class="calendar-card">
+        <div class="calendar-weekdays mono" aria-hidden="true">
+          <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span>
+        </div>
+        <div class="calendar-grid" id="calendar-grid" role="grid" aria-label="Days of the Amazigh month"></div>
+        <div class="calendar-legend mono">
+          <span><i class="legend-dot legend-today"></i> TODAY</span>
+          <span><i class="legend-dot legend-selected"></i> SELECTED</span>
+        </div>
+      </div>
+
+      <aside class="calendar-detail-card" aria-live="polite">
+        <div class="detail-topline mono"><span>DATE DETAILS</span><span id="detail-status">—</span></div>
+        <div class="detail-date">
+          <span class="detail-day-label mono" id="detail-month">WAMBEṚ</span>
+          <strong id="detail-day">17</strong>
+          <span class="detail-year" id="detail-year">2976</span>
+        </div>
+        <div class="detail-divider"></div>
+        <div class="detail-conversion">
+          <span class="mono">GREGORIAN DATE</span>
+          <strong id="gregorian-date">30 November 2026</strong>
+        </div>
+        <div class="detail-conversion">
+          <span class="mono">DAY OF THE WEEK</span>
+          <strong id="weekday-name">Monday</strong>
+        </div>
+        <div class="detail-note">
+          <span class="detail-note-mark">✳</span>
+          <p id="detail-note">A day in the Amazigh agricultural year.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="calendar-months-section">
+    <div class="section-head">
+      <h2 class="mono"><span class="accent">01</span> / the twelve months</h2>
+      <span class="rule" aria-hidden="true"></span>
+    </div>
+    <div class="calendar-month-list" id="month-list"></div>
+  </section>
+
+  <section class="calendar-footnote">
+    <p class="mono">A NOTE ON THE COUNT</p>
+    <p>This calendar follows the Moroccan Amazigh agricultural year used here: 1 Yennayer falls on 14 January. The year number uses the modern Amazigh era convention (Gregorian year + 950 once Yennayer has begun). Month names have regional spellings and pronunciations; the forms shown here are common Moroccan forms, with Tachelhit variants included where useful.</p>
+  </section>
+</main>
+
+<footer class="site-footer mono">
+  <span>© <span id="year"></span> Nour Oumousse</span>
+  <span>Brand Designer · Art Director · Illustrator</span>
+  <a href="#top">back to top ↑</a>
+</footer>
+<script src="js/main.js?v=single-repository-mp3-player-20261119" defer></script>
+<script src="js/calendar.js?v=amazigh-calendar-local-20261130" defer></script>
+</body>
+</html>
