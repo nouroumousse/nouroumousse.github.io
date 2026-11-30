@@ -169,6 +169,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   const segments = [];
   let lastPoint = null;
   let lastMoveTime = 0;
+  let distanceSinceStamp = 0;
   let frame = 0;
   let color = "212, 255, 63";
   let dpr = 1;
@@ -191,8 +192,6 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   }
 
   function stamp(x, y, now) {
-    const previous = segments[segments.length - 1];
-    if (previous && Math.hypot(previous.x - x, previous.y - y) < stampSpacing * 0.8) return;
     segments.push({ x, y, born: now });
     if (segments.length > 900) segments.splice(0, segments.length - 900);
   }
@@ -203,13 +202,22 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const distance = Math.hypot(dx, dy);
+    if (!distance) return;
+
     const speed = distance / Math.max(elapsed, 1); // CSS pixels per millisecond
     const spacing = Math.min(maxStampSpacing, Math.max(minStampSpacing, 8 + speed * 12));
-    const steps = Math.floor(distance / spacing);
-    for (let i = 1; i <= steps; i++) {
-      const t = (i * spacing) / distance;
+    let travelled = 0;
+    let remaining = spacing - distanceSinceStamp;
+
+    while (travelled + remaining <= distance) {
+      travelled += remaining;
+      const t = travelled / distance;
       stamp(from.x + dx * t, from.y + dy * t, now);
+      distanceSinceStamp = 0;
+      remaining = spacing;
     }
+
+    distanceSinceStamp += distance - travelled;
   }
 
   function draw() {
@@ -266,7 +274,10 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     const next = { x: event.clientX, y: event.clientY };
     const now = performance.now();
     if (lastPoint) connect(lastPoint, next, now, now - lastMoveTime);
-    else stamp(next.x, next.y, now);
+    else {
+      stamp(next.x, next.y, now);
+      distanceSinceStamp = 0;
+    }
     lastPoint = next;
     lastMoveTime = now;
     if (!frame) frame = requestAnimationFrame(draw);
@@ -276,7 +287,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   resize();
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
-  window.addEventListener("blur", () => { lastPoint = null; lastMoveTime = 0; });
+  window.addEventListener("blur", () => { lastPoint = null; lastMoveTime = 0; distanceSinceStamp = 0; });
   const themeObserver = new MutationObserver(readThemeColor);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   reducedMotion.addEventListener("change", () => {
