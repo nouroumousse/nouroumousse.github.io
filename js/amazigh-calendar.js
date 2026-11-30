@@ -48,7 +48,7 @@
     monthTitle.textContent = monthNames[index];
     monthSubtitle.textContent = formatDate(start,{day:"numeric",month:"long"})+" — "+formatDate(end,{day:"numeric",month:"long",year:"numeric"});
     const firstOffset = (start.getDay()+6)%7;
-    const totalDays = end.getDate()-13;
+    const totalDays = Math.round((end-start)/86400000)+1;
     const prevStart = new Date(start.getFullYear(),start.getMonth(),13-totalDays+1,12);
     const cells = Math.ceil((firstOffset+totalDays)/7)*7;
     daysNode.replaceChildren();
