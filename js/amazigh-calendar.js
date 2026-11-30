@@ -1,7 +1,7 @@
 // Moroccan Amazigh calendar: Yennayer 1 is fixed to 14 January.
 (() => {
   const monthNames = ["Yennayer","Furar","Meɣres","Ibrir","Mayyu","Yunyu","Yulyuz","Ɣuct","Ctember","Ktuber","Nuwanbir","Dujanbir"];
-  const monthNative = ["ⵢⵏⵏⴰⵢⵔ","ⴼⵓⵕⴰⵕ","ⵎⵖⵔⵙ","ⵉⴱⵔⵉⵔ","ⵎⴰⵢⵢⵓ","ⵢⵓⵏⵢⵓ","ⵢⵓⵍⵢⵓⵣ","ⵖⵓⵛⵜ","ⴽⵜⵓⴱⵔ","ⵏⵓⵡⴰⵏⴱⵉⵔ","ⴷⵓⵊⴰⵏⴱⵉⵔ","ⵉⵏⵏⴰⵢⵔ"];
+  const monthNative = ["ⵢⵏⵏⴰⵢⵔ","ⴼⵓⵕⴰⵕ","ⵎⵖⵔⵙ","ⵉⴱⵔⵉⵔ","ⵎⴰⵢⵢⵓ","ⵢⵓⵏⵢⵓ","ⵢⵓⵍⵢⵓⵣ","ⵖⵓⵛⵜ","ⵙⵜⵎⴱⵔ","ⴽⵜⵓⴱⵔ","ⵏⵓⵡⴰⵏⴱⵉⵔ","ⴷⵓⵊⴰⵏⴱⵉⵔ"];
   const $ = (id) => document.getElementById(id);
   const monthTitle = $("month-title");
   const monthSubtitle = $("month-subtitle");
