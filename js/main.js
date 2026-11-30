@@ -162,9 +162,9 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) { canvas.remove(); return; }
 
-  const cell = 6;
-  const life = 620;
-  const stampSpacing = 2;
+  const cell = 12;
+  const life = 1240;
+  const stampSpacing = 4;
   const segments = [];
   let lastPoint = null;
   let frame = 0;
