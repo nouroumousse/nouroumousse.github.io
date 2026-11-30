@@ -162,7 +162,8 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   const ctx = canvas.getContext("2d", { alpha: true });
   if (!ctx) { canvas.remove(); return; }
 
-  const cell = 5;
+  // Smaller cells give the trail the finer pixel scale of the reference.
+  const cell = 2.5;
   const life = 620;
   const segments = [];
   let lastCell = null;
@@ -208,8 +209,18 @@ if (!prefersReduced && "IntersectionObserver" in window) {
       addCell(x0 * cell + cell / 2, y0 * cell + cell / 2, now);
       if (x0 === x1 && y0 === y1) break;
       const e2 = 2 * error;
-      if (e2 >= dy) { error += dy; x0 += sx; }
-      if (e2 <= dx) { error += dx; y0 += sy; }
+      const stepX = e2 >= dy;
+      const stepY = e2 <= dx;
+
+      // When the line crosses a diagonal, fill the side cell as well.
+      // This makes every pixel share an edge with the next instead of
+      // merely touching at a corner, so fast movements stay visually solid.
+      if (stepX && stepY) {
+        addCell((x0 + sx) * cell + cell / 2, y0 * cell + cell / 2, now);
+        addCell(x0 * cell + cell / 2, (y0 + sy) * cell + cell / 2, now);
+      }
+      if (stepX) { error += dy; x0 += sx; }
+      if (stepY) { error += dx; y0 += sy; }
     }
   }
 
