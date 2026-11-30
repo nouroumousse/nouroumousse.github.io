@@ -164,9 +164,11 @@ if (!prefersReduced && "IntersectionObserver" in window) {
 
   const cell = 12;
   const life = 1240;
-  const stampSpacing = 8;
+  const minStampSpacing = 8;
+  const maxStampSpacing = 38;
   const segments = [];
   let lastPoint = null;
+  let lastMoveTime = 0;
   let frame = 0;
   let color = "212, 255, 63";
   let dpr = 1;
@@ -195,15 +197,17 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     if (segments.length > 900) segments.splice(0, segments.length - 900);
   }
 
-  // Interpolate between pointer events and stamp overlapping squares. This
-  // keeps the ribbon dense even when the pointer jumps a long distance.
-  function connect(from, to, now) {
+  // Stamp at a speed-adaptive interval: slow movement stays connected,
+  // while fast movement naturally leaves wider gaps between squares.
+  function connect(from, to, now, elapsed) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const distance = Math.hypot(dx, dy);
-    const steps = Math.max(1, Math.ceil(distance / stampSpacing));
+    const speed = distance / Math.max(elapsed, 1); // CSS pixels per millisecond
+    const spacing = Math.min(maxStampSpacing, Math.max(minStampSpacing, 8 + speed * 12));
+    const steps = Math.floor(distance / spacing);
     for (let i = 1; i <= steps; i++) {
-      const t = i / steps;
+      const t = (i * spacing) / distance;
       stamp(from.x + dx * t, from.y + dy * t, now);
     }
   }
@@ -261,9 +265,10 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     if (event.pointerType !== "mouse") return;
     const next = { x: event.clientX, y: event.clientY };
     const now = performance.now();
-    if (lastPoint) connect(lastPoint, next, now);
+    if (lastPoint) connect(lastPoint, next, now, now - lastMoveTime);
     else stamp(next.x, next.y, now);
     lastPoint = next;
+    lastMoveTime = now;
     if (!frame) frame = requestAnimationFrame(draw);
   }
 
@@ -271,7 +276,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
   resize();
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("resize", resize, { passive: true });
-  window.addEventListener("blur", () => { lastPoint = null; });
+  window.addEventListener("blur", () => { lastPoint = null; lastMoveTime = 0; });
   const themeObserver = new MutationObserver(readThemeColor);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   reducedMotion.addEventListener("change", () => {
