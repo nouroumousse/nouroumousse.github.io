@@ -56,7 +56,7 @@
       const dayNum=cell-firstOffset+1;
       let date, outside=false, amazighDay;
       if(dayNum<1){ date=new Date(start.getFullYear(),start.getMonth(),14+dayNum-1,12); outside=true; }
-      else if(dayNum>totalDays){ date=new Date(end.getFullYear(),end.getMonth(),dayNum-totalDays,12); outside=true; }
+      else if(dayNum>totalDays){ date=new Date(end.getFullYear(),end.getMonth(),13+(dayNum-totalDays),12); outside=true; }
       else { date=dateForCell(year,index,dayNum-1); }
       const dInfo=getMonthDetails(date);
       amazighDay=dInfo.day;
