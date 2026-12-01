@@ -997,7 +997,7 @@ body.community-page main#top > section:not(:last-child) {
   --line: #deded7;
   --text: #20211d;
   --muted: #686b62;
-  --accent: #668500;
+  --accent: #4c5fd5;
 }
 :root[data-theme="light"] .site-header {
   background: rgba(245, 245, 241, 0.88);
@@ -1015,8 +1015,8 @@ body.community-page main#top > section:not(:last-child) {
 }
 :root[data-theme="light"] .btn-copy:hover { color: #ffffff !important; }
 :root[data-theme="light"] .music-toggle[aria-pressed="true"] {
-  background: rgba(102, 133, 0, 0.1);
-  box-shadow: 0 0 12px rgba(102, 133, 0, 0.12);
+  background: rgba(76, 95, 213, 0.1);
+  box-shadow: 0 0 12px rgba(76, 95, 213, 0.12);
 }
 :root[data-theme="light"] .work-page .floating-project {
   background: #ffffff;
@@ -1040,7 +1040,7 @@ body.community-page main#top > section:not(:last-child) {
 }
 :root[data-theme="light"] .work-page .floating-open {
   color: var(--accent);
-  border-color: rgba(102, 133, 0, 0.55);
+  border-color: rgba(76, 95, 213, 0.55);
 }
 :root[data-theme="light"] .work-page .floating-open:hover,
 :root[data-theme="light"] .work-page .floating-open:focus-visible {
@@ -3195,7 +3195,7 @@ button { -webkit-tap-highlight-color: transparent; }
   background: #f0f1e9;
   color: #20211d;
 }
-:root[data-theme="light"] .work-page .work-view-tab.is-active .accent { color: #668500; }
+:root[data-theme="light"] .work-page .work-view-tab.is-active .accent { color: var(--accent); }
 :root[data-theme="dusk"] .work-page .work-view-tab.is-active {
   background: #3a4551;
   color: #f3f1ec;
@@ -3378,3 +3378,75 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 
 }
+
+
+/* ---------- Light theme finish: cobalt accent and consistent contrast ---------- */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --accent: #4c5fd5;
+  --accent-contrast: #ffffff;
+}
+:root[data-theme="light"] .site-header {
+  background: rgba(245, 245, 241, .94);
+  border-color: var(--line);
+}
+:root[data-theme="light"] .grid-bg { opacity: .18; }
+:root[data-theme="light"] :where(
+  .hero-preview-workspace .project-drag-handle span:last-child,
+  .hero-preview-workspace .floating-open,
+  .bookmark-featured-topbar span:last-child,
+  .bookmark-featured-eyebrow,
+  .blog-quote-handle span:last-child,
+  .jam-card-link,
+  .work-page .work-view-tab.is-active .accent,
+  .bookmark-featured-card .bookmark-featured-eyebrow
+) { color: var(--accent); }
+:root[data-theme="light"] :where(
+  .hero-preview-workspace .floating-open,
+  .work-page .floating-open
+) { border-color: color-mix(in srgb, var(--accent) 58%, transparent); }
+:root[data-theme="light"] :where(
+  .hero-preview-workspace .floating-open:hover,
+  .hero-preview-workspace .floating-open:focus-visible,
+  .work-page .floating-open:hover,
+  .work-page .floating-open:focus-visible,
+  .bookmark-featured-card .bookmark-open,
+  .bookmark-featured-card .bookmark-open.btn-primary
+) {
+  color: #fff !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+:root[data-theme="light"] :where(
+  .hero-preview-workspace .floating-project-info > p,
+  .hero-preview-workspace .floating-project-bottom,
+  .work-page .floating-project-info > p,
+  .work-page .floating-project-bottom,
+  .bookmark-featured-date,
+  .jam-card-footer
+) { color: #626779; }
+:root[data-theme="light"] .bookmark-featured-card .bookmark-open:hover,
+:root[data-theme="light"] .bookmark-featured-card .bookmark-open:focus-visible,
+:root[data-theme="light"] .bookmark-featured-card .bookmark-open.btn-primary:hover {
+  color: #fff !important;
+  background: #394bb8 !important;
+  border-color: #394bb8 !important;
+}
+:root[data-theme="light"] .music-toggle[aria-pressed="true"],
+:root[data-theme="light"] .floating-controls .music-toggle[aria-pressed="true"] {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(76,95,213,.10), 0 0 14px rgba(76,95,213,.16);
+}
+:root[data-theme="light"] :where(a,button,input,textarea,select):focus-visible {
+  outline-color: var(--accent);
+}
+:root[data-theme="light"] .work-page .work-view-tab.is-active {
+  background: #eef0ff;
+  border-color: #d7dcff;
+  color: #252944;
+}
+:root[data-theme="light"] .blog-quote-handle span:last-child { color: var(--accent); }
+:root[data-theme="light"] .blog-quote-kicker { color: #59617f; }
+:root[data-theme="light"] .jam-card-link { color: var(--accent); }
