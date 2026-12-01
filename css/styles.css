@@ -811,9 +811,9 @@ body.community-page main#top > section:not(:last-child) {
   min-width: 82px;
   min-height: 32px;
   padding: .45rem .75rem;
-  border: 1px solid rgba(212,255,63,.55);
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
   border-radius: 3px;
-  color: #d4ff3f;
+  color: var(--accent);
   text-decoration: none;
   font-size: .65rem;
   letter-spacing: .06em;
@@ -821,9 +821,9 @@ body.community-page main#top > section:not(:last-child) {
 }
 .work-page .floating-open:hover,
 .work-page .floating-open:focus-visible {
-  color: #11140d;
-  background: #d4ff3f;
-  border-color: #d4ff3f;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .work-page .workspace-hint {
   margin: -.6rem 0 1rem;
@@ -1050,7 +1050,7 @@ body.community-page main#top > section:not(:last-child) {
 }
 :root[data-theme="light"] .work-page .floating-open {
   color: var(--accent);
-  border-color: rgba(76, 95, 213, 0.55);
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
 }
 :root[data-theme="light"] .work-page .floating-open:hover,
 :root[data-theme="light"] .work-page .floating-open:focus-visible {
@@ -1284,9 +1284,9 @@ body.community-page main#top > section:not(:last-child) {
   min-width: 82px;
   min-height: 32px;
   padding: .45rem .75rem;
-  border: 1px solid rgba(212,255,63,.55);
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
   border-radius: 3px;
-  color: #d4ff3f;
+  color: var(--accent);
   text-decoration: none;
   font-size: .65rem;
   letter-spacing: .06em;
@@ -1294,9 +1294,9 @@ body.community-page main#top > section:not(:last-child) {
 }
 .hero-preview-workspace .floating-open:hover,
 .hero-preview-workspace .floating-open:focus-visible {
-  color: #11140d;
-  background: #d4ff3f;
-  border-color: #d4ff3f;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .hero-preview-workspace .workspace-hint {
   margin: -.6rem 0 1rem;
@@ -3204,8 +3204,8 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 .work-page .work-view-tab:not(.is-active) .accent { color: var(--muted); }
 :root[data-theme="light"] .work-page .work-view-tab.is-active {
-  background: #f0f1e9;
-  color: #20211d;
+  background: color-mix(in srgb, var(--accent) 10%, white);
+  color: var(--text);
 }
 :root[data-theme="light"] .work-page .work-view-tab.is-active .accent { color: var(--accent); }
 :root[data-theme="dusk"] .work-page .work-view-tab.is-active {
