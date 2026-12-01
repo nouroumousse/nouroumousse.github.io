@@ -97,7 +97,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
 })();
 
 
-// Persistent site-wide four-theme switch. Dusk is the default for new visitors.
+// Persistent site-wide three-theme switch. Light is the default for new visitors.
 (() => {
   const root = document.documentElement;
   const toggle = document.querySelector(".theme-toggle");
@@ -105,7 +105,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
 
   let savedTheme = null;
   try { savedTheme = localStorage.getItem("nour-theme"); } catch {}
-  const initialTheme = ["dark", "light", "dusk"].includes(savedTheme) ? savedTheme : "dusk";
+  const initialTheme = ["dark", "light", "dusk"].includes(savedTheme) ? savedTheme : "light";
   const themes = ["dark", "light", "dusk"];
   const labels = {
     dark: { next: "light", icon: "☾" },
@@ -126,7 +126,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     if (favicon) {
       const palettes = {
         dark: { background: "#0a0a0b", foreground: "#d4ff3f" },
-        light: { background: "#f5f5f1", foreground: "#668500" },
+        light: { background: "#f5f5f1", foreground: "#4c5fd5" },
         dusk: { background: "#252b33", foreground: "#f0bd72" }
       };
       const colors = palettes[theme];
