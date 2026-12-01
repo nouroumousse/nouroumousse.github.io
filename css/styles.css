@@ -18,7 +18,7 @@
    update together without hunting through component styles.
    ========================================================= */
 :root { --accent: #d4ff3f; --accent-contrast: #0a0a0b; }
-:root[data-theme="light"] { --accent: #D58A24; --accent-contrast: #241708; }
+:root[data-theme="light"] { --accent: #D58A24; --accent-contrast: #fffaf1; }
 :root[data-theme="dusk"] { --accent: #f0bd72; --accent-contrast: #252b33; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -109,7 +109,7 @@ section { padding: clamp(4rem, 9vw, 7rem) 0; border-bottom: none; }
 }
 .btn:hover { border-color: var(--accent); transform: translateY(-2px); }
 .btn-primary { background: var(--accent); color: var(--accent-contrast); border-color: var(--accent); font-weight: 500; }
-.btn-primary:hover { color: #0a0a0b; box-shadow: 0 0 24px rgba(212, 255, 63, 0.25); }
+.btn-primary:hover { color: var(--accent-contrast); box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 25%, transparent); }
 
 /* ---------- cards ---------- */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.1rem; }
@@ -3611,5 +3611,27 @@ button { -webkit-tap-highlight-color: transparent; }
 :root[data-theme="light"] .btn-primary:hover,
 :root[data-theme="light"] .btn-copy:hover,
 :root[data-theme="light"] #copy-btn:hover {
+  color: var(--accent-contrast) !important;
+}
+
+
+/* Explicit theme-aware text colors for the primary and outlined CTA variants.
+   Keep this after component rules so no component-specific color can override it. */
+:root .btn:not(.btn-primary),
+:root .btn-download,
+:root .floating-open:not(:hover):not(:focus-visible),
+:root .bookmark-open:not(:hover):not(:focus-visible),
+:root .jam-card-link:not(:hover):not(:focus-visible) {
+  color: var(--accent) !important;
+}
+:root .btn-primary,
+:root #copy-btn,
+:root .btn-copy,
+:root .floating-open:hover,
+:root .floating-open:focus-visible,
+:root .bookmark-open:hover,
+:root .bookmark-open:focus-visible,
+:root .jam-card-link:hover,
+:root .jam-card-link:focus-visible {
   color: var(--accent-contrast) !important;
 }
