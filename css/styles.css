@@ -2169,13 +2169,16 @@ body.community-page main#top > section:not(:last-child) {
   background:#edf0e8;
   border-bottom-color:#dfe3d8;
 }
+:root[data-theme="light"] .jam-card-handle span:last-child {
+  color:var(--accent);
+}
 :root[data-theme="light"] .jam-card-handle span:last-child,
 :root[data-theme="light"] .jam-card-kind,
 :root[data-theme="light"] .jam-card-link { color:var(--accent); }
 :root[data-theme="light"] .jam-card-body h3 { color:#252820; }
 :root[data-theme="light"] .jam-card-creator,
 :root[data-theme="light"] .jam-card-detail,
-:root[data-theme="light"] .jam-card-footer { color:#73796a; }
+:root[data-theme="light"] .jam-card-footer { color:#626779; }
 @media (max-width: 760px) {
   .recent-jams-workspace { grid-template-columns:1fr; gap:1.5rem; padding-inline:1rem; }
   .jam-card { width:min(100%,420px); justify-self:center; }
@@ -3392,7 +3395,6 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- Light theme finish: cobalt accent and consistent contrast ---------- */
 :root[data-theme="light"] {
   color-scheme: light;
-  --accent: #B6533C;
 }
 :root[data-theme="light"] .site-header {
   background: rgba(245, 245, 241, .94);
