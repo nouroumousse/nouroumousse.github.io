@@ -30,8 +30,8 @@
     "visible": true
   },
   {
-    "title": "GITPAID LOGO",
-    "image": "/media/gitpaid3-1.png",
+    "title": "FLOW LOGO",
+    "image": "/media/flow.png",
     "order": 6,
     "visible": true
   },
@@ -42,8 +42,8 @@
     "visible": true
   },
   {
-    "title": "FLOW LOGO",
-    "image": "/media/flow.png",
+    "title": "GITPAID LOGO",
+    "image": "/media/gitpaid3-1.png",
     "order": 8,
     "visible": true
   }
