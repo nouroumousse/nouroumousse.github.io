@@ -219,22 +219,18 @@
   };
   nextButton.addEventListener("click", () => render(current + 1));
 
-  fetch("data/projects.json", { cache: "no-store" })
+  fetch("data/projects.json?v=hero-all-work-cards-20261201", { cache: "no-store" })
     .then(response => response.ok ? response.json() : [])
     .then(projects => {
-      // The homepage switcher intentionally contains only the first visible work
-      // card and the field-notes quote card.
-      const firstProject = (Array.isArray(projects) ? projects : [])
+      // Keep the hero switcher in sync with the complete, ordered CMS work collection.
+      const visibleProjects = (Array.isArray(projects) ? projects : [])
         .filter(item => item && item.visible !== false && item.title && safe(item.image))
-        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0))[0];
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
 
-      cards = [
-        ...(firstProject ? [makeProject(firstProject, 1)] : []),
-        makeQuote(1)
-      ];
+      cards = visibleProjects.map((project, index) => makeProject(project, index + 1));
       render(0);
     })
-    .catch(error => console.warn("Hero card collection could not load:", error));
+    .catch(error => console.warn("Hero project collection could not load:", error));
 
   let drag = null, z = 10;
   const read = (card, name) => parseFloat(getComputedStyle(card).getPropertyValue(name)) || 0;
