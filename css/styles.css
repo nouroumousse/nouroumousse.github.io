@@ -3567,3 +3567,49 @@ button { -webkit-tap-highlight-color: transparent; }
   border-color: var(--accent-edge);
   box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 12%, transparent);
 }
+
+
+/* =========================================================
+   BUTTON CONTRAST CONTRACT
+   Empty/outlined buttons use the active theme accent.
+   Filled buttons use --accent-contrast for readable text.
+   Keep button variants on these shared tokens.
+   ========================================================= */
+:root :where(
+  .btn:not(.btn-primary):not(#copy-btn):not(.btn-copy),
+  .btn-download,
+  .floating-open,
+  .bookmark-open,
+  .jam-card-link
+) {
+  color: var(--accent) !important;
+}
+:root :where(
+  .btn-primary,
+  #copy-btn,
+  .btn-copy,
+  .bookmark-open.btn-primary
+) {
+  color: var(--accent-contrast) !important;
+}
+:root :where(
+  .btn-primary:hover,
+  .btn-primary:focus-visible,
+  #copy-btn:hover,
+  #copy-btn:focus-visible,
+  .btn-copy:hover,
+  .btn-copy:focus-visible,
+  .floating-open:hover,
+  .floating-open:focus-visible,
+  .bookmark-open:hover,
+  .bookmark-open:focus-visible,
+  .jam-card-link:hover,
+  .jam-card-link:focus-visible
+):is(:not(.is-disabled)) {
+  color: var(--accent-contrast) !important;
+}
+:root[data-theme="light"] .btn-primary:hover,
+:root[data-theme="light"] .btn-copy:hover,
+:root[data-theme="light"] #copy-btn:hover {
+  color: var(--accent-contrast) !important;
+}
