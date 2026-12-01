@@ -3450,3 +3450,39 @@ button { -webkit-tap-highlight-color: transparent; }
 :root[data-theme="light"] .blog-quote-handle span:last-child { color: var(--accent); }
 :root[data-theme="light"] .blog-quote-kicker { color: #59617f; }
 :root[data-theme="light"] .jam-card-link { color: var(--accent); }
+
+
+/* Final cobalt corrections for legacy light-theme components. */
+:root[data-theme="light"] .bookmark-filter:hover,
+:root[data-theme="light"] .bookmark-tag:hover,
+:root[data-theme="light"] .bookmark-filter.is-active,
+:root[data-theme="light"] .bookmark-tag.is-active {
+  color: #27315f;
+  background: rgba(76,95,213,.10);
+  border-color: rgba(76,95,213,.32);
+}
+:root[data-theme="light"] .bookmark-featured-card .bookmark-featured-topbar span:last-child,
+:root[data-theme="light"] .bookmark-featured-card .bookmark-featured-eyebrow,
+:root[data-theme="light"] .hero-bookmark-card .bookmark-featured-eyebrow {
+  color: var(--accent);
+}
+:root[data-theme="light"] .bookmark-featured-card .bookmark-open,
+:root[data-theme="light"] .bookmark-featured-card .bookmark-open.btn-primary {
+  color: var(--accent) !important;
+  background: transparent !important;
+  border: 1px solid color-mix(in srgb,var(--accent) 58%,transparent) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] .bookmark-featured-card .bookmark-open:hover,
+:root[data-theme="light"] .bookmark-featured-card .bookmark-open:focus-visible,
+:root[data-theme="light"] .bookmark-featured-card .bookmark-open.btn-primary:hover {
+  color: #fff !important;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+}
+:root[data-theme="light"] .blog-quote-handle span:last-child,
+:root[data-theme="light"] .jam-card-link {
+  color: var(--accent);
+}
+:root[data-theme="light"] .blog-quote-kicker { color: #59617f; }
+:root[data-theme="light"] .work-page .work-view-tab.is-active .accent { color: var(--accent); }
