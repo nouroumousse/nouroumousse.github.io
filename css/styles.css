@@ -3496,3 +3496,74 @@ button { -webkit-tap-highlight-color: transparent; }
 }
 :root[data-theme="light"] .blog-quote-kicker { color: #59617f; }
 :root[data-theme="light"] .work-page .work-view-tab.is-active .accent { color: var(--accent); }
+
+
+/* =========================================================
+   ACCENT-TINTED LIGHT SURFACES
+   These are derived from --accent, so changing the Light
+   accent automatically retints the page, cards and card bars.
+   ========================================================= */
+:root[data-theme="light"] {
+  --bg: color-mix(in srgb, var(--accent) 4%, #ffffff);
+  --surface: color-mix(in srgb, var(--accent) 1.5%, #ffffff);
+  --line: color-mix(in srgb, var(--accent) 18%, #dedede);
+  --accent-wash: color-mix(in srgb, var(--accent) 7%, #ffffff);
+  --accent-wash-strong: color-mix(in srgb, var(--accent) 13%, #ffffff);
+  --accent-edge: color-mix(in srgb, var(--accent) 22%, #dedede);
+}
+:root[data-theme="light"] body { background: var(--bg); }
+:root[data-theme="light"] .site-header {
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  border-color: var(--line);
+}
+/* Work cards and the matching homepage preview */
+:root[data-theme="light"] .work-page .floating-project,
+:root[data-theme="light"] .hero-preview-workspace .floating-project {
+  background: var(--surface);
+  border-color: var(--accent-edge);
+}
+:root[data-theme="light"] .work-page .project-drag-handle,
+:root[data-theme="light"] .hero-preview-workspace .project-drag-handle {
+  background: var(--accent-wash-strong);
+  border-bottom-color: var(--accent-edge);
+  color: color-mix(in srgb, var(--text) 72%, var(--accent));
+}
+/* Recent Jams cards */
+:root[data-theme="light"] .jam-card {
+  background: var(--surface);
+  border-color: var(--accent-edge);
+}
+:root[data-theme="light"] .jam-card-handle {
+  background: var(--accent-wash-strong);
+  border-bottom-color: var(--accent-edge);
+  color: color-mix(in srgb, var(--text) 72%, var(--accent));
+}
+/* Featured bookmark and quote-card header bars */
+:root[data-theme="light"] .bookmark-featured-card {
+  background: linear-gradient(145deg, var(--surface) 0%, var(--accent-wash) 100%);
+  border-color: var(--accent-edge);
+}
+:root[data-theme="light"] .bookmark-featured-topbar,
+:root[data-theme="light"] .bookmark-featured-footer {
+  border-color: var(--accent-edge);
+}
+:root[data-theme="light"] .blog-quote-card {
+  background: var(--accent-wash);
+  border-color: var(--accent-edge);
+}
+:root[data-theme="light"] .blog-quote-handle {
+  background: var(--accent-wash-strong);
+  border-bottom-color: var(--accent-edge);
+}
+:root[data-theme="light"] .blog-quote-paper {
+  background-color: var(--surface);
+}
+:root[data-theme="light"] .blog-quote-paper::before {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+:root[data-theme="light"] .music-toggle[aria-pressed="true"],
+:root[data-theme="light"] .floating-controls .music-toggle[aria-pressed="true"] {
+  background: var(--accent-wash);
+  border-color: var(--accent-edge);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 12%, transparent);
+}
