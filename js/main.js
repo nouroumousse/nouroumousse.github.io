@@ -126,7 +126,7 @@ if (!prefersReduced && "IntersectionObserver" in window) {
     if (favicon) {
       const palettes = {
         dark: { background: "#0a0a0b", foreground: "#d4ff3f" },
-        light: { background: "#f5f5f1", foreground: "#4c5fd5" },
+        light: { background: "#f5f5f1", foreground: "#B6533C" },
         dusk: { background: "#252b33", foreground: "#f0bd72" }
       };
       const colors = palettes[theme];
