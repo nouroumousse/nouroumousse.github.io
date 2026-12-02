@@ -3635,3 +3635,25 @@ button { -webkit-tap-highlight-color: transparent; }
 :root .jam-card-link:focus-visible {
   color: var(--accent-contrast) !important;
 }
+
+
+/* Keep button hover states crisp: no glow or luminous shadow. */
+:root :where(
+  button,
+  .btn,
+  .btn-primary,
+  .btn-copy,
+  .btn-download,
+  #copy-btn,
+  .floating-open,
+  .bookmark-open,
+  .jam-card-link,
+  .hero-next-card,
+  .work-view-tab,
+  .theme-toggle,
+  .music-toggle
+):is(:hover, :focus-visible, :active) {
+  box-shadow: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
