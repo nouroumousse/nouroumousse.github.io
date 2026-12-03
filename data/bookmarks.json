@@ -175,5 +175,15 @@
     "date": "2026-11-28",
     "featured": false,
     "visible": true
+  },
+  {
+    "title": "DHH: The Most Controversial Developer Alive",
+    "url": "https://www.youtube.com/watch?v=OVh2T6j4AiQ",
+    "tags": [
+      "video"
+    ],
+    "date": "2026-12-03",
+    "featured": false,
+    "visible": true
   }
 ]
