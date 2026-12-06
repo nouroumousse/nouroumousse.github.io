@@ -1,5 +1,13 @@
 // Nour Oumousse — static portfolio (no build step, vanilla JS)
 
+// Keep the current-page pill visible when the nav scrolls sideways on small screens
+(() => {
+  const nav = document.querySelector(".nav-pills");
+  const current = nav && nav.querySelector('[aria-current="page"]');
+  if (!current || nav.scrollWidth <= nav.clientWidth) return;
+  nav.scrollLeft = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+})();
+
 // Current year in footer
 document.getElementById("year").textContent = new Date().getFullYear();
 
