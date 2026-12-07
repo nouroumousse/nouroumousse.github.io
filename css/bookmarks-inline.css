@@ -3,7 +3,7 @@
 
 .bookmarks-page #bookmark-list .bookmark-entry {
   display: grid;
-  grid-template-columns: 2rem 7.25rem minmax(0, 1fr) max-content auto;
+  grid-template-columns: 2rem 7.25rem minmax(0, 1fr) max-content;
   grid-template-rows: auto auto;
   align-items: center;
   column-gap: clamp(.55rem, 1vw, .85rem);
@@ -63,6 +63,26 @@
   white-space: nowrap;
 }
 
+.bookmarks-page #bookmark-list .bookmark-entry-content h3 a {
+  display: block;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color .18s ease;
+}
+
+.bookmarks-page #bookmark-list .bookmark-entry-content h3 a:hover {
+  color: var(--accent);
+}
+
+.bookmarks-page #bookmark-list .bookmark-entry-content h3 a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 .bookmarks-page #bookmark-list .bookmark-entry-tags {
   grid-column: 4;
   grid-row: 1;
@@ -92,40 +112,8 @@
   line-height: 1;
 }
 
-.bookmarks-page #bookmark-list .bookmark-open {
-  grid-column: 5;
-  grid-row: 1;
-  display: inline-flex;
-  justify-self: end;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  min-height: 30px;
-  margin: 0;
-  padding: .34rem .68rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 48%, var(--line));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 7%, transparent);
-  font-size: .58rem;
-  line-height: 1;
-  letter-spacing: .015em;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.bookmarks-page #bookmark-list .bookmark-open:hover {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  text-decoration: none;
-}
-
-.bookmarks-page #bookmark-list .bookmark-open:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
 .bookmarks-page #bookmark-list .bookmark-image {
-  grid-column: 3 / 6;
+  grid-column: 3 / 5;
   grid-row: 2;
   width: min(100%, 620px);
   margin: 0;
@@ -134,7 +122,7 @@
 /* At tablet widths, give the title more room by removing the date column. */
 @media (max-width: 760px) {
   .bookmarks-page #bookmark-list .bookmark-entry {
-    grid-template-columns: 1.5rem minmax(0, 1fr) max-content auto;
+    grid-template-columns: 1.5rem minmax(0, 1fr) max-content;
     column-gap: .5rem;
     row-gap: .6rem;
     padding: .7rem .1rem;
@@ -161,15 +149,8 @@
     font-size: .53rem;
   }
 
-  .bookmarks-page #bookmark-list .bookmark-open {
-    grid-column: 4;
-    min-height: 28px;
-    padding: .32rem .55rem;
-    font-size: .55rem;
-  }
-
   .bookmarks-page #bookmark-list .bookmark-image {
-    grid-column: 2 / 5;
+    grid-column: 2 / 4;
   }
 }
 
@@ -187,9 +168,6 @@
     max-width: 5.3rem;
   }
 
-  .bookmarks-page #bookmark-list .bookmark-open {
-    padding-inline: .45rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
