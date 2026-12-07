@@ -195,5 +195,15 @@
     "date": "2026-12-07",
     "featured": true,
     "visible": true
+  },
+  {
+    "title": "He Got So Good at Yo-Yo That He Started Losing",
+    "url": "https://www.youtube.com/watch?v=YAcHDYx7kSo",
+    "tags": [
+      "video"
+    ],
+    "date": "2026-12-07",
+    "featured": false,
+    "visible": true
   }
 ]
