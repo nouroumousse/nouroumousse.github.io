@@ -208,3 +208,8 @@
   margin: 0;
   vertical-align: middle;
 }
+
+/* Remove the horizontal dividers between bookmark rows. */
+.bookmarks-page #bookmark-list .bookmark-entry {
+  border-bottom: 0;
+}
