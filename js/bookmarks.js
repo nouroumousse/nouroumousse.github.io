@@ -83,8 +83,18 @@
     meta.className = "bookmark-meta mono";
     meta.textContent = formatDate(bookmark.date);
     const heading = document.createElement("h3");
-    heading.textContent = bookmark.title || "Untitled bookmark";
     const destination = safeExternalUrl(bookmark.url);
+    if (destination) {
+      const titleLink = document.createElement("a");
+      titleLink.href = destination;
+      titleLink.target = "_blank";
+      titleLink.rel = "noopener noreferrer";
+      titleLink.textContent = bookmark.title || "Untitled bookmark";
+      titleLink.setAttribute("aria-label", "Open " + (bookmark.title || "bookmark") + " in a new tab");
+      heading.append(titleLink);
+    } else {
+      heading.textContent = bookmark.title || "Untitled bookmark";
+    }
     content.append(meta, heading);
     const tagRow = document.createElement("div");
     tagRow.className = "bookmark-entry-tags";
@@ -100,16 +110,6 @@
       image.loading = "lazy";
       image.decoding = "async";
       card.append(image);
-    }
-    if (destination) {
-      const open = document.createElement("a");
-      open.className = "bookmark-open mono";
-      open.href = destination;
-      open.target = "_blank";
-      open.rel = "noopener noreferrer";
-      open.textContent = "Visit ↗";
-      open.setAttribute("aria-label", "Visit " + (bookmark.title || "bookmark"));
-      card.append(open);
     }
     return card;
   };
