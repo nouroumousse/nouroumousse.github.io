@@ -205,5 +205,36 @@
     "date": "2026-12-07",
     "featured": false,
     "visible": true
+  },
+  {
+    "title": "What Is A Cat? (1972)",
+    "url": "https://www.youtube.com/watch?v=laLAaTXGnp0",
+    "tags": [
+      "video"
+    ],
+    "date": "2026-12-07",
+    "featured": false,
+    "visible": true
+  },
+  {
+    "title": "Aesthetically Pleasing Lamps",
+    "url": "https://www.cosmos.so/nouroumousse/lamps",
+    "tags": [
+      "collection"
+    ],
+    "date": "2026-12-07",
+    "featured": false,
+    "visible": true
+  },
+  {
+    "title": "Omio: A Museum of interactives",
+    "url": "https://oimo.io/works",
+    "tags": [
+      "science",
+      "website"
+    ],
+    "date": "2026-12-07",
+    "featured": false,
+    "visible": true
   }
 ]
