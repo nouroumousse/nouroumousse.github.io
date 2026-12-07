@@ -185,5 +185,15 @@
     "date": "2026-12-03",
     "featured": false,
     "visible": true
+  },
+  {
+    "title": " The man behind the viral color dictionary ",
+    "url": "https://www.youtube.com/watch?v=Pp3IPMLAf7Q",
+    "tags": [
+      "video"
+    ],
+    "date": "2026-12-07",
+    "featured": true,
+    "visible": true
   }
 ]
