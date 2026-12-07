@@ -107,7 +107,7 @@
       open.href = destination;
       open.target = "_blank";
       open.rel = "noopener noreferrer";
-      open.textContent = "Visit website ↗";
+      open.textContent = "Visit ↗";
       open.setAttribute("aria-label", "Visit " + (bookmark.title || "bookmark"));
       card.append(open);
     }
