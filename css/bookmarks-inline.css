@@ -213,3 +213,12 @@
 .bookmarks-page #bookmark-list .bookmark-entry {
   border-bottom: 0;
 }
+
+/* Remove the separators around the category filters. */
+.bookmarks-page .bookmark-toolbar {
+  border-bottom: 0;
+}
+
+.bookmarks-page #bookmark-list {
+  border-top: 0;
+}
