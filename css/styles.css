@@ -3782,3 +3782,63 @@ button { -webkit-tap-highlight-color: transparent; }
   background: transparent;
   box-shadow: none;
 }
+
+
+/* Refine the standalone navigation tabs in every state. */
+.site-header .nav-pills {
+  overflow: visible;
+  overflow-x: visible;
+  overflow-y: visible;
+  padding: .35rem 0;
+  gap: .2rem;
+}
+.site-header .nav-pills a {
+  margin: 0;
+  border-color: transparent;
+  box-shadow: none;
+}
+.site-header .nav-pills a:hover:not(.active):not([aria-current="page"]) {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  border-color: transparent;
+  box-shadow: none;
+}
+.site-header .nav-pills a.active,
+.site-header .nav-pills a[aria-current="page"] {
+  background: color-mix(in srgb, var(--text) 8%, var(--bg));
+  border-color: transparent;
+  box-shadow: none;
+}
+:root[data-theme="light"] .site-header .nav-pills a.active,
+:root[data-theme="light"] .site-header .nav-pills a[aria-current="page"] {
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(32,33,29,.08);
+}
+:root[data-theme="dusk"] .site-header .nav-pills a.active,
+:root[data-theme="dusk"] .site-header .nav-pills a[aria-current="page"] {
+  background: var(--surface-2);
+  box-shadow: 0 1px 5px rgba(0,0,0,.16);
+}
+@media (max-width: 900px) {
+  .site-header .nav-pills {
+    flex-wrap: wrap;
+    overflow: visible;
+    justify-content: flex-start;
+    row-gap: .2rem;
+    column-gap: .25rem;
+    padding: .35rem 0;
+  }
+  .site-header .nav-pills a {
+    min-height: 36px;
+    padding: .45rem .65rem;
+  }
+}
+@media (max-width: 480px) {
+  .site-header .nav-pills {
+    justify-content: flex-start;
+    column-gap: .15rem;
+  }
+  .site-header .nav-pills a {
+    padding: .4rem .55rem;
+    font-size: .7rem;
+  }
+}
