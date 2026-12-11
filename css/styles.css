@@ -3772,3 +3772,13 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .site-header .nav-pills a, .site-header .nav-pills .nav-icon { transition: none; }
 }
+
+
+/* Remove the navigation's shared pill track while retaining each tab's hover pill. */
+.site-header .nav-pills {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
