@@ -1,13 +1,15 @@
 {
-  "updatedAt": "2026-12-31T23:25:57.408008+00:00",
+  "updatedAt": "2027-01-01T00:33:23.129198+00:00",
   "sources": [
     {
       "name": "Noursletter",
-      "url": "https://nouroumousse.substack.com/feed"
+      "url": "https://nouroumousse.substack.com/feed",
+      "status": "stale"
     },
     {
       "name": "Tamazight",
-      "url": "https://tamazight.substack.com/feed"
+      "url": "https://tamazight.substack.com/feed",
+      "status": "updated"
     }
   ],
   "posts": [
