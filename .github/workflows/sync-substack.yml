@@ -1,4 +1,4 @@
-name: Sync Substack publications
+name: Sync Tamazight publication
 
 on:
   push:
