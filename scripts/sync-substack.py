@@ -10,6 +10,7 @@ import email.utils
 import html
 import json
 import re
+from html.parser import HTMLParser
 import time
 import urllib.error
 import urllib.parse
@@ -231,6 +232,101 @@ def fetch_archive_api(feed):
     return posts
 
 
+class MetaCollector(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.meta = {}
+        self.title = False
+        self.title_text = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag.lower() == "meta":
+            key = (attrs.get("property") or attrs.get("name") or "").lower()
+            if key and attrs.get("content"):
+                self.meta[key] = attrs["content"]
+        elif tag.lower() == "title":
+            self.title = True
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "title":
+            self.title = False
+
+    def handle_data(self, data):
+        if self.title:
+            self.title_text.append(data)
+
+
+def fetch_sitemap(feed, previous_posts):
+    """Last-resort index from Substack's public sitemap when RSS/API are blocked."""
+    base = feed["url"].rsplit("/feed", 1)[0]
+    sitemap_url = base + "/sitemap.xml"
+    encoded = urllib.parse.quote(sitemap_url, safe="")
+    candidates = [
+        "https://proxy.cors.dev/" + sitemap_url,
+        "https://api.allorigins.win/raw?url=" + encoded,
+        "https://corsproxy.io/?" + encoded,
+        sitemap_url,
+    ]
+    root = None
+    errors = []
+    for url in candidates:
+        try:
+            root = ET.fromstring(request_bytes(url, "application/xml, text/xml, */*"))
+            break
+        except Exception as error:
+            errors.append(str(error))
+    if root is None:
+        raise RuntimeError("Sitemap unavailable: " + " | ".join(errors))
+
+    locations = []
+    for node in root.iter():
+        if local_name(node.tag) == "url":
+            loc = child_text(node, "loc")
+            lastmod = child_text(node, "lastmod")
+            if loc and "/p/" in urllib.parse.urlparse(loc).path:
+                locations.append((loc, lastmod))
+
+    if not locations:
+        raise RuntimeError("Sitemap contained no article URLs")
+
+    old_by_url = {p.get("url"): p for p in previous_posts if isinstance(p, dict) and p.get("url")}
+    posts = []
+    for index, (url, lastmod) in enumerate(locations):
+        old = old_by_url.get(url, {})
+        meta = MetaCollector()
+        page_html = ""
+        page_errors = []
+        page_candidates = [
+            "https://proxy.cors.dev/" + url,
+            "https://api.allorigins.win/raw?url=" + urllib.parse.quote(url, safe=""),
+            url,
+        ]
+        for page_url in page_candidates:
+            try:
+                page_html = request_bytes(page_url, "text/html, application/xhtml+xml, */*").decode("utf-8", "replace")
+                meta.feed(page_html)
+                break
+            except Exception as error:
+                page_errors.append(str(error))
+
+        slug = urllib.parse.urlparse(url).path.rstrip("/").split("/")[-1]
+        title = (meta.meta.get("og:title") or (meta.title_text and "".join(meta.title_text)) or old.get("title") or slug.replace("-", " ").title())
+        summary = meta.meta.get("og:description") or meta.meta.get("description") or old.get("summary") or ""
+        published = meta.meta.get("article:published_time") or old.get("published") or lastmod
+        body = old.get("contentHtml") or "<p>This post is available on the original publication.</p>"
+        post = make_post(feed, title, url, url, published, summary, body)
+        if post:
+            posts.append(post)
+        if index and index % 10 == 0:
+            time.sleep(0.25)
+
+    if not posts:
+        raise RuntimeError("Sitemap contained no usable public articles")
+    print(f'{feed["name"]}: retrieved {len(posts)} published article URLs through sitemap')
+    return posts
+
+
 def load_previous():
     try:
         data = json.loads(OUTPUT.read_text(encoding="utf-8"))
@@ -259,7 +355,11 @@ def main():
                 fresh_posts = fetch_rss(feed)
             except Exception as rss_error:
                 print(f'{feed["name"]}: trying Substack archive API after RSS failure: {rss_error}')
-                fresh_posts = fetch_archive_api(feed)
+                try:
+                    fresh_posts = fetch_archive_api(feed)
+                except Exception as api_error:
+                    print(f'{feed["name"]}: trying public sitemap after archive API failure: {api_error}')
+                    fresh_posts = fetch_sitemap(feed, posts_by_publication[feed["key"]])
 
             # A successful empty archive is not trusted: it could be a transient upstream issue.
             if not fresh_posts:
