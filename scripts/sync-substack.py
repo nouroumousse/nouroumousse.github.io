@@ -414,7 +414,9 @@ def main():
 
     print(f"Updated {len(successful)} of {len(FEEDS)} publications; {len(combined)} posts in index.")
     if failed:
-        print("WARNING: some publication indexes are being preserved until their source becomes reachable: " + " | ".join(failed))
+        message = "Partial sync only; preserved unavailable publication indexes: " + " | ".join(failed)
+        print("ERROR: " + message)
+        raise SystemExit(message)
 
 
 if __name__ == "__main__":
