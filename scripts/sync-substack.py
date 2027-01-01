@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync the public archives of both Substack publications into a static JSON index.
+"""Sync the public Tamazight Substack archive into a static JSON index.
 
 RSS is preferred because it includes article HTML. If Substack blocks RSS from a
 GitHub runner, try independent public RSS proxies, then Substack's undocumented
@@ -20,7 +20,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 FEEDS = [
-    {"url": "https://nouroumousse.substack.com/feed", "name": "Noursletter", "key": "noursletter"},
     {"url": "https://tamazight.substack.com/feed", "name": "Tamazight", "key": "tamazight"},
 ]
 OUTPUT = Path("data/substack-posts.json")
