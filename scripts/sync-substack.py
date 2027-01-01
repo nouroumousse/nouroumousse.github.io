@@ -280,15 +280,39 @@ def fetch_sitemap(feed, previous_posts):
         raise RuntimeError("Sitemap unavailable: " + " | ".join(errors))
 
     locations = []
-    for node in root.iter():
-        if local_name(node.tag) == "url":
-            loc = child_text(node, "loc")
-            lastmod = child_text(node, "lastmod")
-            if loc and "/p/" in urllib.parse.urlparse(loc).path:
-                locations.append((loc, lastmod))
+    visited_sitemaps = set()
 
+    def collect_sitemap(xml_root):
+        for node in xml_root.iter():
+            kind = local_name(node.tag)
+            loc = child_text(node, "loc")
+            if not loc:
+                continue
+            if kind == "url" and "/p/" in urllib.parse.urlparse(loc).path:
+                locations.append((loc, child_text(node, "lastmod")))
+            elif kind == "sitemap" and loc not in visited_sitemaps:
+                visited_sitemaps.add(loc)
+                nested_errors = []
+                nested_root = None
+                nested_candidates = [
+                    "https://proxy.cors.dev/" + loc,
+                    "https://api.allorigins.win/raw?url=" + urllib.parse.quote(loc, safe=""),
+                    loc,
+                ]
+                for nested_url in nested_candidates:
+                    try:
+                        nested_root = ET.fromstring(request_bytes(nested_url, "application/xml, text/xml, */*"))
+                        break
+                    except Exception as nested_error:
+                        nested_errors.append(str(nested_error))
+                if nested_root is not None:
+                    collect_sitemap(nested_root)
+                else:
+                    print(f'{feed["name"]}: nested sitemap unavailable: {loc}: {" | ".join(nested_errors)}')
+
+    collect_sitemap(root)
     if not locations:
-        raise RuntimeError("Sitemap contained no article URLs")
+        raise RuntimeError("Sitemap contained no article URLs (including nested sitemap files)")
 
     old_by_url = {p.get("url"): p for p in previous_posts if isinstance(p, dict) and p.get("url")}
     posts = []
