@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Fetch both public Substack RSS feeds and write a combined static JSON index."""
+"""Sync the public archives of both Substack publications into a static JSON index.
+
+RSS is preferred because it includes article HTML. If Substack blocks RSS from a
+GitHub runner, try independent public RSS proxies, then Substack's undocumented
+public archive endpoint. A failed publication never causes the other publication
+to be discarded, and a failed fetch never deletes that publication's cached posts.
+"""
 import email.utils
 import html
 import json
 import re
-import urllib.request
+import time
+import urllib.error
 import urllib.parse
+import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +23,8 @@ FEEDS = [
     {"url": "https://tamazight.substack.com/feed", "name": "Tamazight", "key": "tamazight"},
 ]
 OUTPUT = Path("data/substack-posts.json")
+USER_AGENT = "Mozilla/5.0 (compatible; NourOumoussePortfolio/2.0; +https://nouroumousse.github.io/)"
+TIMEOUT = 30
 
 
 def local_name(tag):
@@ -39,9 +49,8 @@ def parse_date(value):
     if not value:
         return ""
     try:
-        # Substack/RSS providers may return either RFC 2822 or ISO-8601 dates.
         try:
-            parsed = email.utils.parsedate_to_datetime(value)
+            parsed = email.utils.parsedate_to_datetime(str(value))
         except (TypeError, ValueError, OverflowError):
             parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
         if parsed.tzinfo is None:
@@ -51,102 +60,237 @@ def parse_date(value):
         return ""
 
 
-def fetch_feed(feed):
-    # GitHub-hosted runners can be blocked by Substack. Try RSS-to-JSON first.
-    api_url = "https://api.rss2json.com/v1/api.json?rss_url=" + urllib.parse.quote(feed["url"], safe="")
-    request = urllib.request.Request(api_url, headers={"User-Agent": "NourOumoussePortfolio/1.0"})
-    try:
-        with urllib.request.urlopen(request, timeout=45) as response:
-            payload = json.loads(response.read().decode("utf-8"))
-        if payload.get("status") != "ok":
-            raise RuntimeError(payload.get("message", "RSS conversion service returned an error"))
-        posts = []
-        for item in payload.get("items", []):
-            title = item.get("title", "")
-            url = item.get("link", "")
-            guid = item.get("guid") or url
-            body = item.get("content") or item.get("description") or ""
-            summary = item.get("description") or body
-            if not title or not url:
-                continue
-            posts.append({
-                "id": feed["key"] + "-" + re.sub(r"[^a-z0-9]+", "-", (guid or url).lower()).strip("-")[-90:],
-                "title": html.unescape(title),
-                "url": url,
-                "guid": guid,
-                "published": parse_date(item.get("pubDate") or item.get("published") or item.get("date") or item.get("updated") or ""),
-                "publication": feed["name"],
-                "publicationKey": feed["key"],
-                "summary": plain_text(summary)[:360],
-                "contentHtml": body or "<p>This post is available on the original publication.</p>",
-            })
-        return posts
-    except Exception as conversion_error:
-        print("RSS-to-JSON fallback for " + feed["name"] + ": " + str(conversion_error))
-
-    candidates = ["https://proxy.cors.dev/" + feed["url"], feed["url"]]
+def request_bytes(url, accept="application/rss+xml, application/atom+xml, application/json, application/xml, text/xml, */*"):
     last_error = None
-    root = None
-    for feed_url in candidates:
-        request = urllib.request.Request(feed_url, headers={
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36",
-            "Accept": "application/rss+xml, application/xml, text/xml, */*",
+    for attempt in range(3):
+        request = urllib.request.Request(url, headers={
+            "User-Agent": USER_AGENT,
+            "Accept": accept,
+            "Referer": "https://substack.com/",
         })
         try:
-            with urllib.request.urlopen(request, timeout=45) as response:
-                root = ET.fromstring(response.read())
-            break
+            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            last_error = error
+            if error.code not in (408, 425, 429, 500, 502, 503, 504) or attempt == 2:
+                break
+            retry_after = error.headers.get("Retry-After", "")
+            try:
+                delay = min(30, max(2, int(retry_after)))
+            except (TypeError, ValueError):
+                delay = 2 ** (attempt + 1)
+            time.sleep(delay)
         except Exception as error:
             last_error = error
-    if root is None:
-        raise last_error
+            if attempt == 2:
+                break
+            time.sleep(2 ** attempt)
+    raise last_error
+
+
+def make_id(feed, identity):
+    slug = re.sub(r"[^a-z0-9]+", "-", str(identity).lower()).strip("-")[-110:]
+    return feed["key"] + "-" + (slug or "post")
+
+
+def make_post(feed, title, url, guid, published, summary, body):
+    if not title or not url:
+        return None
+    url = urllib.parse.urljoin(feed["url"], url)
+    return {
+        "id": make_id(feed, guid or url),
+        "title": html.unescape(str(title)).strip(),
+        "url": url,
+        "guid": str(guid or url),
+        "published": parse_date(published),
+        "publication": feed["name"],
+        "publicationKey": feed["key"],
+        "summary": plain_text(summary or body)[:360],
+        "contentHtml": body or "<p>This post is available on the original publication.</p>",
+    }
+
+
+def parse_rss(feed, raw):
+    root = ET.fromstring(raw)
     posts = []
-    for item in (node for node in root.iter() if local_name(node.tag) == "item"):
+    for item in (node for node in root.iter() if local_name(node.tag) in ("item", "entry")):
         title = child_text(item, "title")
         url = child_text(item, "link")
-        guid = child_text(item, "guid") or url
-        published = parse_date(child_text(item, "pubdate", "published", "updated"))
-        content = child_text(item, "encoded", "content")
+        if not url:
+            for node in item.iter():
+                if local_name(node.tag) == "link":
+                    url = node.attrib.get("href", "")
+                    if url:
+                        break
+        guid = child_text(item, "guid", "id") or url
+        published = child_text(item, "pubdate", "published", "updated", "date")
+        body = child_text(item, "encoded", "content")
         summary = child_text(item, "description", "summary")
-        body = content or summary
-        if not title or not url:
-            continue
-        if not body:
-            body = "<p>This post is available on the original publication.</p>"
-        posts.append({
-            "id": feed["key"] + "-" + re.sub(r"[^a-z0-9]+", "-", (guid or url).lower()).strip("-")[-90:],
-            "title": html.unescape(title),
-            "url": url,
-            "guid": guid,
-            "published": published,
-            "publication": feed["name"],
-            "publicationKey": feed["key"],
-            "summary": plain_text(summary or body)[:360],
-            "contentHtml": body,
-        })
+        post = make_post(feed, title, url, guid, published, summary, body or summary)
+        if post:
+            posts.append(post)
+    if not posts:
+        raise RuntimeError("RSS response contained no parseable posts")
     return posts
 
 
-def main():
-    combined = []
+def fetch_rss(feed):
+    encoded = urllib.parse.quote(feed["url"], safe="")
+    candidates = [
+        "https://proxy.cors.dev/" + feed["url"],
+        "https://api.allorigins.win/raw?url=" + encoded,
+        "https://corsproxy.io/?" + encoded,
+        feed["url"],
+    ]
     errors = []
+    for url in candidates:
+        try:
+            posts = parse_rss(feed, request_bytes(url))
+            print(f'{feed["name"]}: retrieved {len(posts)} posts through {urllib.parse.urlparse(url).netloc}')
+            return posts
+        except Exception as error:
+            errors.append(f"{urllib.parse.urlparse(url).netloc}: {error}")
+            print(f'{feed["name"]}: RSS source failed ({errors[-1]})')
+    raise RuntimeError("All RSS sources failed: " + " | ".join(errors))
+
+
+def fetch_json(url):
+    payload = json.loads(request_bytes(url, "application/json, */*").decode("utf-8-sig"))
+    return payload
+
+
+def fetch_archive_api(feed):
+    """Fallback: read Substack's public archive API, following its cursor."""
+    base = feed["url"].rsplit("/feed", 1)[0]
+    cursor = ""
+    posts = []
+    seen_cursors = set()
+
+    while True:
+        url = base + "/api/v1/archive?sort=new&limit=12"
+        if cursor:
+            url += "&cursor=" + urllib.parse.quote(cursor, safe="")
+        payload = fetch_json(url)
+
+        if isinstance(payload, list):
+            page = payload
+            next_cursor = ""
+        elif isinstance(payload, dict):
+            page = payload.get("posts") or payload.get("items") or []
+            next_cursor = payload.get("nextCursor") or payload.get("next_cursor") or ""
+        else:
+            raise RuntimeError("Unexpected archive API response")
+
+        if not isinstance(page, list):
+            raise RuntimeError("Archive API did not return a post list")
+
+        for item in page:
+            if not isinstance(item, dict):
+                continue
+            # Archive contains published posts only. Exclude explicit non-public entries.
+            if item.get("is_published") is False:
+                continue
+            title = item.get("title") or ""
+            slug = item.get("slug") or ""
+            url = item.get("canonical_url") or (base + "/p/" + slug if slug else "")
+            guid = item.get("id") or url
+            body = item.get("body_html") or ""
+            summary = item.get("subtitle") or item.get("description") or item.get("truncated_body_text") or ""
+
+            # The archive list usually omits body_html. Fetch each public post body.
+            if not body and slug:
+                try:
+                    detail = fetch_json(base + "/api/v1/posts/" + urllib.parse.quote(slug, safe=""))
+                    if isinstance(detail, dict):
+                        detail = detail.get("post") or detail
+                    if isinstance(detail, dict):
+                        body = detail.get("body_html") or ""
+                        summary = detail.get("subtitle") or detail.get("description") or summary
+                except Exception as error:
+                    print(f'{feed["name"]}: body unavailable for "{title}": {error}')
+                time.sleep(0.2)
+
+            post = make_post(
+                feed, title, url, guid,
+                item.get("post_date") or item.get("published_at") or item.get("postDate"),
+                summary, body,
+            )
+            if post:
+                posts.append(post)
+
+        if not next_cursor or not page or next_cursor in seen_cursors:
+            break
+        seen_cursors.add(next_cursor)
+        cursor = next_cursor
+        time.sleep(0.5)
+
+    if not posts:
+        raise RuntimeError("Substack archive API returned no published posts")
+    print(f'{feed["name"]}: retrieved {len(posts)} posts through Substack archive API')
+    return posts
+
+
+def load_previous():
+    try:
+        data = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {"posts": []}
+    except (OSError, json.JSONDecodeError):
+        return {"posts": []}
+
+
+def main():
+    previous = load_previous()
+    previous_posts = previous.get("posts", [])
+    if not isinstance(previous_posts, list):
+        previous_posts = []
+
+    posts_by_publication = {
+        feed["key"]: [post for post in previous_posts
+                      if isinstance(post, dict) and post.get("publicationKey") == feed["key"]]
+        for feed in FEEDS
+    }
+    successful = []
+    failed = []
+
     for feed in FEEDS:
         try:
-            combined.extend(fetch_feed(feed))
-        except Exception as error:
-            errors.append(f'{feed["name"]}: {error}')
+            try:
+                fresh_posts = fetch_rss(feed)
+            except Exception as rss_error:
+                print(f'{feed["name"]}: trying Substack archive API after RSS failure: {rss_error}')
+                fresh_posts = fetch_archive_api(feed)
 
-    # Do not replace a working index with an empty/partial result if a feed fails.
-    if errors:
-        raise SystemExit("RSS sync failed; keeping the previous index. " + " | ".join(errors))
-    combined.sort(key=lambda post: post["published"], reverse=True)
+            # A successful empty archive is not trusted: it could be a transient upstream issue.
+            if not fresh_posts:
+                raise RuntimeError("No posts returned; keeping the last known-good publication index")
+            posts_by_publication[feed["key"]] = fresh_posts
+            successful.append(feed["key"])
+        except Exception as error:
+            failed.append(f'{feed["name"]}: {error}')
+            print(f'{feed["name"]}: sync failed; preserving its previous {len(posts_by_publication[feed["key"]])} posts')
+
+    if not successful:
+        raise SystemExit("All Substack sources failed; the existing index was left untouched. " + " | ".join(failed))
+
+    combined = []
+    for feed in FEEDS:
+        combined.extend(posts_by_publication[feed["key"]])
+    combined.sort(key=lambda post: post.get("published") or "", reverse=True)
+
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT.write_text(json.dumps({
         "updatedAt": datetime.now(timezone.utc).isoformat(),
-        "sources": [{"name": feed["name"], "url": feed["url"]} for feed in FEEDS],
+        "sources": [
+            {"name": feed["name"], "url": feed["url"], "status": "updated" if feed["key"] in successful else "stale"}
+            for feed in FEEDS
+        ],
         "posts": combined,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Synced {len(combined)} posts from {len(FEEDS)} publications.")
+
+    print(f"Updated {len(successful)} of {len(FEEDS)} publications; {len(combined)} posts in index.")
+    if failed:
+        print("WARNING: some publication indexes are being preserved until their source becomes reachable: " + " | ".join(failed))
 
 
 if __name__ == "__main__":
